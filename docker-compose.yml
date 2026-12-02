@@ -23,7 +23,7 @@ services:
     container_name: csv-sync-frontend
     restart: always
     ports:
-      - "3000:5173"
+      - "3000:5173" # Host port and Container port
     environment:
       - VITE_API_URL=http://localhost:5000/api
     volumes:
