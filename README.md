@@ -192,6 +192,8 @@ No secrets are hardcoded in any Compose file — shared values use `${VAR:-defau
 | `VITE_API_URL` | `http://localhost:5000/api` | API base URL used by the frontend |
 | `NODE_ENV` | `development` (dev) / `production` (prod) | Runtime mode |
 
+> Port mapping details: the frontend is reachable at `http://localhost:5173` in **both** workflows. Dev maps host `5173` → Vite's port `5173` inside the container; production maps host `5173` → nginx's port `80` inside the container. The mapping lives in each workflow's override file because dev and prod use different container ports.
+
 > The production frontend is a static bundle: `VITE_API_URL` is baked in at build time by Vite. If you deploy the backend behind a different origin, set `VITE_API_URL` before `up --build`.
 
 ## Usage Guide
@@ -366,7 +368,7 @@ npm test
 | `NODE_ENV` | `development` (dev) / `production` (prod) | Backend |
 | `VITE_API_URL` | `http://localhost:5000/api` | Frontend |
 | `BACKEND_PORT` | `5000` | Docker Compose (host port mapping) |
-| `FRONTEND_PORT` | `5173` | Docker Compose (host port mapping) |
+| `FRONTEND_PORT` | `5173` | Docker Compose (host port mapping, dev and prod) |
 
 No external API keys or secrets are required.
 

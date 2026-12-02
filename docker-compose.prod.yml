@@ -12,6 +12,9 @@ services:
   frontend:
     build:
       target: production
+    ports:
+      # Container serves the static bundle via nginx on 80
+      - "${FRONTEND_PORT:-5173}:80"
     environment:
       - NODE_ENV=production
     restart: unless-stopped

@@ -21,8 +21,8 @@ services:
       dockerfile: Dockerfile
       target: dev
     container_name: csv-sync-frontend
-    ports:
-      - "${FRONTEND_PORT:-5173}:5173"
+    # Port mapping differs per workflow (dev: Vite on 5173, prod: nginx on 80)
+    # and is set in docker-compose.override.yml / docker-compose.prod.yml
     environment:
       - VITE_API_URL=${VITE_API_URL:-http://localhost:5000/api}
     depends_on:
