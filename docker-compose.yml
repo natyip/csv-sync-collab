@@ -3,16 +3,15 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      # target is set per-workflow: `dev` in docker-compose.override.yml,
+      # `production` in docker-compose.prod.yml
+      target: dev
     container_name: csv-sync-backend
-    restart: always
     ports:
-      - "5000:5000"
+      - "${BACKEND_PORT:-5000}:5000"
     environment:
-      - PORT=5000
-      - NODE_ENV=development
-    volumes:
-      - ./backend:/app
-      - /app/node_modules
+      - PORT=${BACKEND_PORT:-5000}
+      - NODE_ENV=${NODE_ENV:-development}
     networks:
       - app-network
 
@@ -20,15 +19,12 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      target: dev
     container_name: csv-sync-frontend
-    restart: always
     ports:
-      - "3000:5173" # Host port and Container port
+      - "${FRONTEND_PORT:-5173}:5173"
     environment:
-      - VITE_API_URL=http://localhost:5000/api
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:5000/api}
     depends_on:
       - backend
     networks:

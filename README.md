@@ -52,7 +52,9 @@ A real-time CSV data management application built for the Technical Assessment. 
 
 ```
 .
-├── docker-compose.yml          # Orchestrates frontend + backend containers
+├── docker-compose.yml          # Shared service definitions
+├── docker-compose.override.yml # Dev overrides (hot reload, bind mounts) — auto-merged
+├── docker-compose.prod.yml     # Production overrides (prod stage, restart policies)
 ├── data.csv                    # Sample CSV used for the assessment
 ├── test_10_duplicates.csv      # Test fixture: duplicate IDs
 ├── test_7_conflicts.csv        # Test fixture: conflicting field values
@@ -103,31 +105,7 @@ A real-time CSV data management application built for the Technical Assessment. 
 
 ## Getting Started
 
-### Option A — Docker Compose (recommended)
-
-This runs both the backend and frontend in isolated containers.
-
-```bash
-# 1. Clone the repository
-git clone <your-repo-url>
-cd <repo-folder>
-
-# 2. Build and start all services
-docker compose up --build -d
-
-# 3. Open the app
-#    Frontend: http://localhost:5173
-#    Backend API: http://localhost:5000/api
-#    Health check: http://localhost:5000/api/health
-```
-
-To stop the services:
-
-```bash
-docker compose down
-```
-
-### Option B — Local Development (without Docker)
+### Local Development (without Docker)
 
 **Backend** (runs on port 5000):
 
@@ -150,6 +128,71 @@ Then open `http://localhost:5173`.
 > The frontend expects the backend at `http://localhost:5000/api` and the WebSocket server at `http://localhost:5000`. These are configured in `frontend/src/services/api.ts` and `frontend/src/services/socket.ts`.
 
 ---
+
+## Running with Docker
+
+Both services use a single multi-stage `Dockerfile` (base → deps → dev / build → production). The Compose setup has three files:
+
+| File | Purpose |
+|------|---------|
+| `docker-compose.yml` | Shared service definitions (ports, networks, env references). No bind mounts, no hardcoded values. |
+| `docker-compose.override.yml` | Development overrides. Auto-merged when you run plain `docker compose up`. Uses the `dev` Docker stage with source bind mounts and hot reload. |
+| `docker-compose.prod.yml` | Production overrides. Uses the `production` Docker stage: compiled build output only, `NODE_ENV=production`, `restart: unless-stopped`, no bind mounts. |
+
+### Development workflow
+
+Runs the Vite dev server (hot reload) and the backend with `tsx watch` (auto-restart on change). Source code is bind-mounted, so edits on your host appear in the container instantly.
+
+```bash
+# Build and start (override file is merged automatically)
+docker compose up -d --build
+
+# Frontend: http://localhost:5173
+# Backend API: http://localhost:5000/api
+# Health check: http://localhost:5000/api/health
+```
+
+Stop and clean up:
+
+```bash
+docker compose down               # stop containers (data persists)
+docker compose down -v            # stop and remove the node_modules volumes
+docker compose down --rmi all     # also remove built images
+```
+
+> Logs: `docker compose logs -f backend` (or `frontend`).
+
+### Production workflow
+
+Builds lean runtime images. The backend stage compiles TypeScript to `dist/`, installs production dependencies only (`npm ci --omit=dev`), and runs plain Node against the compiled output. The frontend stage compiles the static bundle and serves it with nginx.
+
+```bash
+# Build and start with production overrides
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+# Frontend: http://localhost:5173
+# Backend API: http://localhost:5000/api
+```
+
+Stop and clean up:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml down
+docker compose -f docker-compose.yml -f docker-compose.prod.yml down --rmi all   # also remove images
+```
+
+### Environment variables
+
+No secrets are hardcoded in any Compose file — shared values use `${VAR:-default}` references. Create a `.env` file next to `docker-compose.yml` to override the defaults:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `BACKEND_PORT` | `5000` | Host port for the backend API |
+| `FRONTEND_PORT` | `5173` | Host port for the frontend |
+| `VITE_API_URL` | `http://localhost:5000/api` | API base URL used by the frontend |
+| `NODE_ENV` | `development` (dev) / `production` (prod) | Runtime mode |
+
+> The production frontend is a static bundle: `VITE_API_URL` is baked in at build time by Vite. If you deploy the backend behind a different origin, set `VITE_API_URL` before `up --build`.
 
 ## Usage Guide
 
@@ -320,8 +363,10 @@ npm test
 | Variable | Default | Where |
 |----------|---------|-------|
 | `PORT` | `5000` | Backend |
-| `NODE_ENV` | `development` | Backend |
-| `VITE_API_URL` | `http://localhost:5000/api` | Frontend (Docker) |
+| `NODE_ENV` | `development` (dev) / `production` (prod) | Backend |
+| `VITE_API_URL` | `http://localhost:5000/api` | Frontend |
+| `BACKEND_PORT` | `5000` | Docker Compose (host port mapping) |
+| `FRONTEND_PORT` | `5173` | Docker Compose (host port mapping) |
 
 No external API keys or secrets are required.
 
