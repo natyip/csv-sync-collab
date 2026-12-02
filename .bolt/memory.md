@@ -28,6 +28,8 @@
 - Production workflow: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build`.
 - Cleanup documented: `docker compose down`, `down -v`, `down --rmi all`.
 - Existing application features, routes, and tests preserved.
+- **`VITE_API_URL` is currently dead configuration.** It is defined in Compose files but never read by frontend code. `api.ts` hardcodes `http://localhost:5000/api`; `socket.ts` hardcodes `http://localhost:5000`. No file references `import.meta.env.VITE_API_URL`. It only works today because the hardcoded value happens to match the variable's default. Setting `VITE_API_URL` in `.env` or Compose has no effect.
+- Proposed fix (not yet applied): read `import.meta.env.VITE_API_URL` with the current localhost value as fallback in both service files; update tests that assert the hardcoded URL.
 - Validation constraint: Docker not available in the working sandbox; Compose files parsed as YAML only, real image builds not executed.
 
 ## Open questions & assumptions
@@ -35,3 +37,4 @@
 - Actual image builds unverified; the backend `tsc` compile in the production stage is the most likely failure point.
 - Port values and env var defaults assumed consistent with existing scripts — confirm against `package.json`/service config on next build.
 - Whether additional services (e.g., database) beyond frontend/backend exist is not yet confirmed.
+- Whether to wire up `VITE_API_URL` in frontend code is pending user decision; production configurability depends on it.
