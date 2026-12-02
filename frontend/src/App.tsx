@@ -6,7 +6,7 @@ import { DataTable } from './components/DataTable';
 import { SearchBar } from './components/SearchBar';
 import { Pagination } from './components/Pagination';
 import { FileUpload } from './components/FileUpload';
-import type { RecordItem, PaginatedResponse } from './types';
+import type { RecordItem, Pagination as PaginationType } from './types';
 
 function App() {
   const [records, setRecords] = useState<RecordItem[]>([]);
@@ -17,7 +17,7 @@ function App() {
   // Pagination & Search state
   const [page, setPage] = useState<number>(1);
   const [search, setSearch] = useState<string>('');
-  const [pagination, setPagination] = useState<PaginatedResponse['pagination']>({
+  const [pagination, setPagination] = useState<PaginationType>({
     currentPage: 1,
     totalPages: 1,
     totalRecords: 0,

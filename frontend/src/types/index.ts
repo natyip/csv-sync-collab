@@ -14,15 +14,16 @@ export interface RecordItem {
 //   limit: number;
 // }
 
-export interface PaginatedResponse {
-  success: boolean;
-  data: RecordItem[];
-  pagination: {
+export interface Pagination {
     totalRecords: number;
     totalPages: number;
     currentPage: number;
     limit: number;
-  };
+}
+export interface PaginatedResponse {
+  success: boolean;
+  data: RecordItem[];
+  pagination: Pagination;
 }
 export interface ConflictItem {
   id: string | number;
