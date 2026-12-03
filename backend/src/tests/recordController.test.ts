@@ -12,7 +12,10 @@ vi.mock('../config/database', () => ({
     transaction: (callback: Function) => mockTransaction(callback),
   },
 }));
-
+// Intercept imports of the eventEmitter module before tests execute
+vi.mock('../sockets/eventEmitter', () => ({
+  broadcastDataUpdated: vi.fn(),
+}));
 describe('Paginated Listing & Search Controller (GET /api/records)', () => {
   let req: Partial<Request>;
   let res: Partial<Response>;

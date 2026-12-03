@@ -11,7 +11,10 @@ vi.mock('../config/database', () => ({
     transaction: vi.fn((fn) => (rows: any[]) => fn(rows)),
   },
 }));
-
+// Intercept imports of the eventEmitter module before tests execute
+vi.mock('../sockets/eventEmitter', () => ({
+  broadcastDataUpdated: vi.fn(),
+}));
 describe('CSV Parsing & Strict Validation Service', () => {
   
   // Test Case 1: Valid CSV Upload (Happy Path)
