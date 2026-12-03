@@ -20,7 +20,8 @@ FROM deps AS dev
 ENV NODE_ENV=development
 COPY . .
 EXPOSE 5173
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+CMD ["npm", "run", "dev:test", "--", "--host", "0.0.0.0"]
+# CMD ["sh", "-c", "npm test && npm run dev -- --host 0.0.0.0"]
 
 ##########
 # Build stage — compiles TypeScript and bundles static assets to dist/

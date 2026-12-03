@@ -23,7 +23,8 @@ FROM deps AS dev
 ENV NODE_ENV=development
 COPY . .
 EXPOSE 5000
-CMD ["npm", "run", "dev"]
+CMD ["npm", "run", "dev:test"]
+# CMD ["sh", "-c", "npm test && npm run dev"]
 
 ##########
 # Build stage — compiles TypeScript to dist/
