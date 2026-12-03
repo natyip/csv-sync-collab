@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Database, RefreshCw, Wifi, WifiOff } from 'lucide-react';
-import { fetchRecord } from './services/api';
+import { Database, RefreshCw, Wifi, WifiOff, Trash2 } from 'lucide-react';
+import { fetchRecord, deleteAllRecords } from './services/api';
 import { initSocket, disconnectSocket } from './services/socket';
 import { DataTable } from './components/DataTable';
 import { SearchBar } from './components/SearchBar';
@@ -13,6 +13,9 @@ function App() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [isSocketConnected, setIsSocketConnected] = useState<boolean>(false);
+
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
 
   // Pagination & Search state
   const [page, setPage] = useState<number>(1);
@@ -85,6 +88,21 @@ function App() {
     setPage(newPage);
   };
 
+  const handleDeleteAll = async () => {
+    setShowDeleteConfirm(false);
+    setIsDeleting(true);
+    try {
+      await deleteAllRecords();
+      setPage(1);
+      await loadRecords(1, searchRef.current);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to delete records';
+      setError(message);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 flex flex-col">
       {/* Navigation Header */}
@@ -124,6 +142,16 @@ function App() {
             </div>
 
             <button
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={isDeleting || pagination.totalRecords === 0}
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-medium rounded-lg transition disabled:opacity-40 disabled:cursor-not-allowed"
+              title="Delete all records"
+            >
+              <Trash2 className={`w-3.5 h-3.5 ${isDeleting ? 'animate-pulse' : ''}`} />
+              <span className="hidden sm:inline">{isDeleting ? 'Deleting...' : 'Delete All'}</span>
+            </button>
+
+            <button
               onClick={() => loadRecords(page, search)}
               className="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-medium rounded-lg transition"
               title="Refresh Records"
@@ -134,6 +162,39 @@ function App() {
           </div>
         </div>
       </header>
+
+      {/* Delete All Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-6">
+            <div className="flex items-center space-x-3 mb-3">
+              <div className="bg-red-50 p-2 rounded-lg text-red-600">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <h3 className="text-base font-semibold text-gray-900">Delete all records?</h3>
+            </div>
+            <p className="text-sm text-gray-600 mb-1">
+              This permanently removes <span className="font-semibold text-gray-900">{pagination.totalRecords}</span> record
+              {pagination.totalRecords === 1 ? '' : 's'} from the database.
+            </p>
+            <p className="text-sm text-gray-600 mb-5">This action cannot be undone.</p>
+            <div className="flex justify-end space-x-3">
+              <button
+                onClick={() => setShowDeleteConfirm(false)}
+                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteAll}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium rounded-lg transition"
+              >
+                Delete All
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">

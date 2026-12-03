@@ -48,6 +48,12 @@ export interface ConflictResponse {
   stats: ConflictResolutionStats;
 }
 
+export interface DeleteAllResponse {
+  success: boolean;
+  message: string;
+  deletedCount: number;
+}
+
 export interface ResolutionItem {
   id: number;
   action: 'KEEP' | 'OVERWRITE';

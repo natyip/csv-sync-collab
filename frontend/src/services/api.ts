@@ -1,4 +1,4 @@
-import type { PaginatedResponse, ResolutionItem, ConflictResponse, UploadCsvSuccess } from '../types';
+import type { PaginatedResponse, ResolutionItem, ConflictResponse, UploadCsvSuccess, DeleteAllResponse } from '../types';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api';
 
@@ -39,6 +39,22 @@ export async function resolveConflicts(resolutions: ResolutionItem[]): Promise<C
   }
 
   const json: ConflictResponse = await response.json();
+  return json;
+}
+
+/**
+ * Delete all records from the database.
+ */
+export async function deleteAllRecords(): Promise<DeleteAllResponse> {
+  const response = await fetch(`${API_BASE_URL}/records`, {
+    method: 'DELETE',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Error deleting records: ${response.statusText}`);
+  }
+
+  const json: DeleteAllResponse = await response.json();
   return json;
 }
 

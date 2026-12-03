@@ -78,6 +78,23 @@ export const uploadCsv = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
+export const deleteAllRecords = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const result = db.prepare('DELETE FROM records').run();
+
+    broadcastDataUpdated(`All records deleted: ${result.changes} rows removed.`);
+
+    res.status(200).json({
+      success: true,
+      message: `Successfully deleted ${result.changes} records.`,
+      deletedCount: result.changes,
+    });
+  } catch (error: any) {
+    console.error('Error deleting all records:', error);
+    res.status(500).json({ success: false, error: 'Internal Server Error' });
+  }
+};
+
 interface ResolutionItem {
   id: number;
   action: 'KEEP' | 'OVERWRITE';

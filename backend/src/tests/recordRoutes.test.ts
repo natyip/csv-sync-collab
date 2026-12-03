@@ -8,6 +8,7 @@ vi.mock('../controllers/recordController', () => ({
   getRecords: (req: any, res: any) => res.status(200).json({ success: true, data: [] }),
   uploadCsv: (req: any, res: any) => res.status(200).json({ success: true, message: 'Uploaded' }),
   resolveConflicts: (req: any, res: any) => res.status(200).json({ success: true, message: 'Resolved' }),
+  deleteAllRecords: (req: any, res: any) => res.status(200).json({ success: true, message: 'Deleted', deletedCount: 5 }),
 }));
 
 // Setup a clean Express app instance mounting the router
@@ -50,6 +51,15 @@ describe('Record Routes Integration Tests', () => {
 
     expect(response.status).toBe(500); // Express default error handler catching multer Error
     expect(response.text).toContain('Invalid file type');
+  });
+
+  // Delete All Records Endpoint
+  it('DELETE /api/records should invoke deleteAllRecords controller', async () => {
+    const response = await request(app).delete('/api/records');
+
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+    expect(response.body.deletedCount).toBe(5);
   });
 
   // // Conflict Resolution Endpoint

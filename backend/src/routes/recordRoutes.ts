@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getRecords, resolveConflicts, uploadCsv } from '../controllers/recordController';
+import { getRecords, resolveConflicts, uploadCsv, deleteAllRecords } from '../controllers/recordController';
 import { Request, Response } from 'express';
 
 import multer from 'multer';
@@ -36,5 +36,8 @@ router.post('/upload', upload.single('file'), uploadCsv);
 
 // New conflict resolution endpoint
 router.post('/resolve', resolveConflicts);
+
+// Delete all records endpoint
+router.delete('/records', deleteAllRecords);
 
 export default router;
